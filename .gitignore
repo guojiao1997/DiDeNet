@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.tmp
+*.part
+
+# Raw uncompressed datasets stay local (501 MiB); only .gz archives are published
+/*.csv
+/*.txt
+# Local place for decompressed data when running the code
+/code/dataset/

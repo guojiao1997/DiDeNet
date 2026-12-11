@@ -1,0 +1,14 @@
+python getcycles.py \
+  --task_name long_term_forecast \
+  --data Solar \
+  --root_path ./dataset/ \
+  --data_path solar_AL.txt \
+  --features M \
+  --seq_len 96 \
+  --label_len 48 \
+  --pred_len 96 \
+  --batch_size 32 \
+  --num_workers 4 \
+  --target_distinct_periods 3 \
+  --top_k 5 \
+  --save_path ./period_results/
