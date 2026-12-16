@@ -65,9 +65,15 @@ Experiment scripts for all benchmarks are under `code/scripts/`,
   still contain paths from the original compute server
   (`/mnt/ha/bd2/4.MPCformer`, `/mnt/ha/bd2/miniconda3/envs/mygpu/bin/python`).
   Replace them with your local paths before running.
-- The model is called `MPCformer` in the code and `DiDeNet` in the paper; the
-  implementation is identical (`code/models/DiDeNet.py`,
-  `code/models/MPCformer.py`).
+- The model is called `DiDeNet` in the paper and `MPCformer` in the code,
+  experiment scripts and result tables; these are the same method, not two
+  models. The registered identifier is `--model MPCformer`
+  (`code/exp/exp_main.py`), which loads `code/models/MPCformer.py` and is the
+  implementation used for every reported result.
+  `code/models/DiDeNet.py` carries the paper name and shares the same forward
+  path for the decomposition setting used here, but it is not registered in
+  the model registry; `--model DiDeNet` will raise a `KeyError`. Keep the
+  `--model MPCformer` flag in the commands above unchanged.
 - Third-party baseline code is not redistributed here: obtain DTAF from its
   original repository. Modules adapted from Autoformer, xPatch and DTAF under
   `code/layers/` and `code/models/` remain subject to their original licences;

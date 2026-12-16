@@ -1,8 +1,17 @@
 # DiDeNet — code and datasets
 
 Code and the exact dataset copies used in the long-term time series
-forecasting paper. The model is called **DiDeNet** in the paper and
-`MPCformer` in the code; both refer to the same implementation.
+forecasting paper. The model is called **DiDeNet** in the paper; `MPCformer`
+is its internal identifier in the code, experiment scripts and result tables.
+
+**Model name and reproduction:** the only registered model identifier is
+`--model MPCformer` (see `code/exp/exp_main.py`), which loads
+`code/models/MPCformer.py` and produced all reported results.
+`code/models/DiDeNet.py` carries the paper name and shares the same forward
+path for the decomposition setting used in the paper, but it is not
+registered in the model registry and is not used by the experiment scripts;
+`--model DiDeNet` will raise a `KeyError`. Run the commands in
+`REPRODUCE.md` unchanged.
 
 ## Repository contents
 

@@ -2,7 +2,7 @@
 
 基于 **时序分解 + 多尺度 Patch + Transformer** 的多变量长时时间序列预测模型。
 
-> 论文中模型名由 `MPCformer` 改为 **DiDeNet**，二者代码完全一致。
+> 论文中模型名由 `MPCformer` 改为 **DiDeNet**，二者指同一个方法。代码里唯一注册的模型 ID 是 `--model MPCformer`（`exp/exp_main.py` 的 `model_dict`），论文所有结果都由 `models/MPCformer.py` 产生。`models/DiDeNet.py` 是论文名下的同架构文件（分解设置下前向路径相同，但多了未使用的模块定义），**未注册进 `model_dict`**，因此不能用 `--model DiDeNet` 运行。
 
 ---
 
@@ -238,7 +238,7 @@ python comparison_experiments/scripts/generate_plots.py
 │
 ├── models/                 # 模型层（每个文件一个模型，类名统一为 Model）
 │   ├── MPCformer.py        # ⭐⭐ 你的模型 DiDeNet（223 行，重点精读）
-│   ├── DiDeNet.py          # DiDeNet（与 MPCformer 一致）
+│   ├── DiDeNet.py          # 论文名同架构文件（未注册进 model_dict）
 │   ├── xPatch.py
 │   ├── PatchMLP.py
 │   ├── iTransformer.py
