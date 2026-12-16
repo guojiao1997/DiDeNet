@@ -2,7 +2,7 @@
 该类实现了模型的训练、验证、测试和预测等具体功能，同时还包含了数据加载、优化器选择、损失函数定义等方法。'''
 from data_provider.data_factory import data_provider
 from exp.exp_basic import Exp_Basic
-from models import MPCformer,xPatch,PatchMLP,TimeMixer,iTransformer,CyclesMixer,TSMixer,MPCformer_v5,MPCformer_v6,MPCformer_v7,MPCformer_v8,MPCformer_v9,MPCformer_v10,GTR,TimeMosaic,DTAF,MPCformer_freq,MPCformer_norm,MPCformer_kl
+from models import DiDeNet,xPatch,PatchMLP,TimeMixer,iTransformer,CyclesMixer,TSMixer,MPCformer_v5,MPCformer_v6,MPCformer_v7,MPCformer_v8,MPCformer_v9,MPCformer_v10,GTR,TimeMosaic,DTAF,MPCformer_freq,MPCformer_norm,MPCformer_kl
 from utils.tools import EarlyStopping, adjust_learning_rate, visual, test_params_flop
 from utils.metrics import metric
 
@@ -27,7 +27,10 @@ class Exp_Main(Exp_Basic):
 
     def _build_model(self):
         model_dict = {
-            'MPCformer': MPCformer,
+            'DiDeNet': DiDeNet,
+            # MPCformer is the historical internal name of the same model; keep
+            # the identifier working for the existing experiment scripts.
+            'MPCformer': DiDeNet,
             'xPatch':xPatch,
             'PatchMLP':PatchMLP,
             'TimeMixer':TimeMixer,
@@ -88,7 +91,7 @@ class Exp_Main(Exp_Basic):
                 # 模型调用走哪条路，由两个问题决定：Q1: 是 MPCformer/CyclesMixer 吗？ → 是：只给 batch_x    Q2: 不是的话，要输出注意力权重吗？ → 是：返回值加 [0] 取第一项
                 if self.args.use_amp:# amp 自动混合精读，pytorch  不用amp 全程float 32 计算，精确但慢。用amp 大部分计算自动生成float16，再转换为float32，再计算梯度。速度快约2倍
                     with torch.cuda.amp.autocast():
-                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:# MPC fromer 是encoder-only 没有decoder 
+                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:# MPC fromer 是encoder-only 没有decoder 
                             outputs = self.model(batch_x)#这一大坨 if-else 的核心就一句： MPCformer 用`outputs = self.model(batch_x)` ，其他模型才需要那一堆参数。
                         else:
                             if self.args.output_attention:
@@ -96,7 +99,7 @@ class Exp_Main(Exp_Basic):
                             else:
                                 outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)
                 else:#不走amp ，直接用float 32 计算
-                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:
+                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:
                         outputs = self.model(batch_x)#这一大坨 if-else 的核心就一句： MPCformer 用`outputs = self.model(batch_x)` ，其他模型才需要那一堆参数。     路线A 
                     else:
                         if self.args.output_attention:
@@ -165,7 +168,7 @@ class Exp_Main(Exp_Basic):
                 # encoder - decoder
                 if self.args.use_amp:
                     with torch.cuda.amp.autocast():
-                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:
+                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:
                             outputs = self.model(batch_x)
                         else:
                             if self.args.output_attention:
@@ -182,7 +185,7 @@ class Exp_Main(Exp_Basic):
                             loss = loss + self.args.kl_weight * aux
                         train_loss.append(loss.item())
                 else:
-                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:
+                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:
                             outputs = self.model(batch_x)
                     else:
                         if self.args.output_attention:
@@ -271,7 +274,7 @@ class Exp_Main(Exp_Basic):
                 # encoder - decoder
                 if self.args.use_amp:
                     with torch.cuda.amp.autocast():
-                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:
+                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:
                             outputs = self.model(batch_x)
                         else:
                             if self.args.output_attention:
@@ -279,7 +282,7 @@ class Exp_Main(Exp_Basic):
                             else:
                                 outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)
                 else:
-                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:
+                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:
                             outputs = self.model(batch_x)
                     else:
                         if self.args.output_attention:
@@ -362,7 +365,7 @@ class Exp_Main(Exp_Basic):
                 # encoder - decoder
                 if self.args.use_amp:
                     with torch.cuda.amp.autocast():
-                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:
+                        if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:
                             outputs = self.model(batch_x)
                         else:
                             if self.args.output_attention:
@@ -370,7 +373,7 @@ class Exp_Main(Exp_Basic):
                             else:
                                 outputs = self.model(batch_x, batch_x_mark, dec_inp, batch_y_mark)
                 else:
-                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model:
+                    if 'CyclesMixer' in self.args.model or 'MPCformer' in self.args.model or 'DiDeNet' in self.args.model:
                         outputs = self.model(batch_x)
                     else:
                         if self.args.output_attention:

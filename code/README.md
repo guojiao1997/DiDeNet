@@ -2,7 +2,7 @@
 
 基于 **时序分解 + 多尺度 Patch + Transformer** 的多变量长时时间序列预测模型。
 
-> 论文中模型名由 `MPCformer` 改为 **DiDeNet**，二者指同一个方法。代码里唯一注册的模型 ID 是 `--model MPCformer`（`exp/exp_main.py` 的 `model_dict`），论文所有结果都由 `models/MPCformer.py` 产生。`models/DiDeNet.py` 是论文名下的同架构文件（分解设置下前向路径相同，但多了未使用的模块定义），**未注册进 `model_dict`**，因此不能用 `--model DiDeNet` 运行。
+> 模型正式名称为 **DiDeNet**（论文与代码一致）。`MPCformer` 是开发期的内部代号，指同一个方法而非另一个模型。主模型 ID 为 `--model DiDeNet`（`exp/exp_main.py` 的 `model_dict`），加载 `models/DiDeNet.py`，即论文全部结果所用的实现；`models/MPCformer.py` 现在是兼容别名模块，`--model MPCformer` 仍可运行，供历史脚本与 `MPCformer_*` 变体使用。变体名、服务器日志/结果目录名属于内部标签，未改名。
 
 ---
 
@@ -55,7 +55,7 @@ conda activate mygpu
 
 # 3. 快速跑通（3 个 epoch，只为验证环境）
 python -u run_longExp.py \
-    --model MPCformer --data ETTh1 \
+    --model DiDeNet --data ETTh1 \
     --seq_len 96 --pred_len 96 --enc_in 7 \
     --train_epochs 3 --patience 2
 ```
@@ -80,7 +80,7 @@ python -u run_longExp.py \
     --root_path ./dataset/ \
     --data_path ETTh1.csv \
     --model_id ETTh1_336_96 \
-    --model MPCformer \
+    --model DiDeNet \
     --data ETTh1 \
     --features M \
     --seq_len 336 --label_len 48 --pred_len 96 \
@@ -99,7 +99,7 @@ python -u run_longExp.py \
     --root_path ./dataset/ \
     --data_path weather.csv \
     --model_id weather_336_96 \
-    --model MPCformer \
+    --model DiDeNet \
     --data custom \
     --features M \
     --seq_len 336 --pred_len 96 \
@@ -113,7 +113,7 @@ python -u run_longExp.py \
 
 ```bash
 python -u run_longExp.py --is_training 0 \
-    --model MPCformer --data ETTh1 \
+    --model DiDeNet --data ETTh1 \
     --data_path ETTh1.csv \
     --seq_len 336 --pred_len 96 --enc_in 7
 ```
@@ -129,7 +129,7 @@ python -u run_longExp.py --is_training 0 \
 | 参数 | 含义 | 常用值 / 说明 |
 |------|------|--------------|
 | `--is_training` | 训练或测试 | `1`=训练+测试，`0`=仅测试 |
-| `--model` | 模型名 | `MPCformer`(DiDeNet)、`xPatch`、`PatchMLP`、`iTransformer` |
+| `--model` | 模型名 | `DiDeNet`(别名 `MPCformer`)、`xPatch`、`PatchMLP`、`iTransformer` |
 | `--model_id` | 实验命名 | 仅用于 checkpoint/结果命名，如 `ETTh1_336_96` |
 | `--data` | 数据集类型 | `ETTh1`、`ETTm1`、`custom`(weather/electricity) |
 | `--data_path` | 数据文件名 | `ETTh1.csv`、`weather.csv` |
@@ -237,8 +237,8 @@ python comparison_experiments/scripts/generate_plots.py
 │   └── exp_main.py         # ⭐ 核心：_build_model / train / vali / test
 │
 ├── models/                 # 模型层（每个文件一个模型，类名统一为 Model）
-│   ├── MPCformer.py        # ⭐⭐ 你的模型 DiDeNet（223 行，重点精读）
-│   ├── DiDeNet.py          # 论文名同架构文件（未注册进 model_dict）
+│   ├── DiDeNet.py          # ⭐⭐ 你的模型 DiDeNet（正式实现，重点精读）
+│   ├── MPCformer.py        # 兼容别名模块（re-export DiDeNet.Model）
 │   ├── xPatch.py
 │   ├── PatchMLP.py
 │   ├── iTransformer.py
@@ -290,7 +290,7 @@ python comparison_experiments/scripts/generate_plots.py
 3. `setting` 字符串拼接（第 182 行）—— 决定 checkpoint/日志的命名
 4. 主流程：`exp = Exp(args)` → `exp.train()` → `exp.test()`（第 200–205 行）
 
-**要回答的问题：** 命令行的 `--model MPCformer` 字符串，是怎么最终变成模型类的？
+**要回答的问题：** 命令行的 `--model DiDeNet` 字符串，是怎么最终变成模型类的？
 
 ---
 
@@ -314,12 +314,12 @@ python comparison_experiments/scripts/generate_plots.py
 |------|------|------|
 | ④ | [exp/exp_basic.py](exp/exp_basic.py) | 抽象基类，理解 `self.model = self._build_model().to(device)` |
 | ⑤ | [exp/exp_main.py](exp/exp_main.py) 第 29–38 行 | `model_dict` 字符串 → 模型类的映射 |
-| ⑥ | [models/MPCformer.py](models/MPCformer.py)（223 行） | **你的模型，逐行精读** |
+| ⑥ | [models/DiDeNet.py](models/DiDeNet.py)（229 行） | **你的模型，逐行精读** |
 | ⑦ | [layers/MPCformer_layers.py](layers/MPCformer_layers.py) | `series_decomp`、`series_decomp_multi` 时序分解 |
 | ⑧ | [layers/MPCformer_backbone.py](layers/MPCformer_backbone.py) | PatchTST 骨干：patch 切分 + Transformer encoder + 预测头 |
 | ⑨ | [layers/RevIN.py](layers/RevIN.py) | 可逆归一化（norm/denorm） |
 
-#### MPCformer.py 的核心逻辑（forward，第 127–224 行）
+#### DiDeNet.py 的核心逻辑（forward，第 133–232 行）
 
 ```
 输入 x: [B, seq_len, C]

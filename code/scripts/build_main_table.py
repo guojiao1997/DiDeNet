@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Build the unified paper main table: MPCformer vs TimeMosaic vs DTAF.
+"""Build the unified paper main table: DiDeNet vs TimeMosaic vs DTAF.
+
+The server-side logs use the historical internal key "MPCformer" for DiDeNet;
+it is kept for reading the logs and mapped to "DiDeNet" in all outputs.
 
 Sources (read-only):
-  * MPCformer / TimeMosaic  -> logs_timemosaic_official/training_cost_32cells.csv
+  * DiDeNet (log key MPCformer) / TimeMosaic -> logs_timemosaic_official/training_cost_32cells.csv
                                (first occurrence per (dataset,pred_len) = seed 2021)
   * DTAF                    -> logs_dtaf/<Dataset>_96_<horizon>.log (mse:/mae: line)
 
@@ -22,7 +25,8 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 DS = ["ETTh1", "ETTh2", "ETTm1", "ETTm2", "Weather", "Electricity", "Solar", "Traffic"]
 HOR = [96, 192, 336, 720]
-MODELS = ["MPCformer", "TimeMosaic", "DTAF"]
+MODELS = ["MPCformer", "TimeMosaic", "DTAF"]  # internal keys used by the server-side logs
+LABELS = {"MPCformer": "DiDeNet", "TimeMosaic": "TimeMosaic", "DTAF": "DTAF"}  # names used in the outputs
 
 
 def load_csv_model(model):
@@ -97,15 +101,15 @@ def main():
                 data["MPCformer"][(d, h)][0], data["MPCformer"][(d, h)][1],
                 data["TimeMosaic"][(d, h)][0], data["TimeMosaic"][(d, h)][1],
                 data["DTAF"][(d, h)][0], data["DTAF"][(d, h)][1],
-                MODELS[bm] if bm >= 0 else "tie",
-                MODELS[ba] if ba >= 0 else "tie",
+                LABELS[MODELS[bm]] if bm >= 0 else "tie",
+                LABELS[MODELS[ba]] if ba >= 0 else "tie",
             ])
 
     csv_path = os.path.join(OUT_DIR, "main_table_3models.csv")
     with open(csv_path, "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["dataset", "horizon",
-                    "MPCformer_mse", "MPCformer_mae",
+                    "DiDeNet_mse", "DiDeNet_mae",
                     "TimeMosaic_mse", "TimeMosaic_mae",
                     "DTAF_mse", "DTAF_mae",
                     "best_mse", "best_mae"])
@@ -113,13 +117,13 @@ def main():
 
     # ---- build Markdown ----
     lines = []
-    lines.append("# Long-term Forecasting: MPCformer vs 2026 Baselines (seed 2021)")
+    lines.append("# Long-term Forecasting: DiDeNet vs 2026 Baselines (seed 2021)")
     lines.append("")
     lines.append("Unified protocol: `seq_len=96`, `pred_len ∈ {96,192,336,720}`, 8 datasets × 4 horizons = 32 cells. Bold = best in the row (lower is better).")
     lines.append("")
     lines.append("## Per-cell results (MSE / MAE)")
     lines.append("")
-    lines.append("| Dataset | Horizon | MPCformer MSE | MPCformer MAE | TimeMosaic MSE | TimeMosaic MAE | DTAF MSE | DTAF MAE |")
+    lines.append("| Dataset | Horizon | DiDeNet MSE | DiDeNet MAE | TimeMosaic MSE | TimeMosaic MAE | DTAF MSE | DTAF MAE |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
     for d in DS:
         for h in HOR:
@@ -169,7 +173,7 @@ def main():
     lines.append("| Model | MSE wins | MAE wins |")
     lines.append("|---|---:|---:|")
     for m in MODELS:
-        lines.append(f"| {m} | {wins[m]['mse']} | {wins[m]['mae']} |")
+        lines.append(f"| {LABELS[m]} | {wins[m]['mse']} | {wins[m]['mae']} |")
     lines.append(f"| ties | {ties['mse']} | {ties['mae']} |")
 
     lines.append("")
@@ -182,17 +186,17 @@ def main():
             vals.append(v)
         b = best_idx(vals)
         parts = [fmt(vals[i], bold=(i == b)) for i in range(3)]
-        lines.append(f"- **{metric}**: " + " / ".join(f"{MODELS[i]}={parts[i]}" for i in range(3)))
+        lines.append(f"- **{metric}**: " + " / ".join(f"{LABELS[MODELS[i]]}={parts[i]}" for i in range(3)))
 
     lines.append("")
     lines.append("## Table notes / caveats")
     lines.append("")
-    lines.append("1. **Loss mismatch**: DTAF is trained with its official **L1** loss; MPCformer and TimeMosaic use **MSE**. Not strictly apples-to-apples — treat DTAF comparisons as indicative.")
+    lines.append("1. **Loss mismatch**: DTAF is trained with its official **L1** loss; DiDeNet and TimeMosaic use **MSE**. Not strictly apples-to-apples — treat DTAF comparisons as indicative.")
     lines.append("2. **Unified `seq_len=96`**: DTAF's official configs use `seq_len=512`; we kept 96 to match the paper protocol. All other hyper-parameters of DTAF are taken verbatim from its official per-dataset scripts (`external/DTAF-main/scripts/DTAF/*.sh`).")
     lines.append("3. **Solar (DTAF)**: DTAF ships no official Solar config, so its Solar cells use the **default** hyper-parameters — flagged as non-official; do not over-claim on Solar.")
     lines.append("4. **Single seed (2021)**, consistent with the paper appendix. Differences <1% are within training noise — describe as *comparable* rather than *outperforms*. Borderline cells ETTh2-96 and ETTm1-96 were additionally verified on seeds 2022/2023 (see `training_cost_32cells.csv` supplement rows).")
     lines.append("5. **Hardware**: NVIDIA RTX A6000 (48 GB).")
-    lines.append("6. DTAF per-cell logs: `logs_dtaf/`; TimeMosaic per-cell logs: `logs_timemosaic_official/`; MPCformer per-cell logs: `logsnew96/LongForecasting/`.")
+    lines.append("6. DTAF per-cell logs: `logs_dtaf/`; TimeMosaic per-cell logs: `logs_timemosaic_official/`; DiDeNet per-cell logs (historical key `MPCformer`): `logsnew96/LongForecasting/`.")
 
     md_path = os.path.join(OUT_DIR, "main_table_3models.md")
     with open(md_path, "w") as fh:

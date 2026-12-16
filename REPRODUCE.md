@@ -48,7 +48,7 @@ cd code
 python -u run_longExp.py \
     --is_training 1 \
     --root_path ./dataset/ --data_path ETTh1.csv \
-    --model MPCformer --data ETTh1 --features M \
+    --model DiDeNet --data ETTh1 --features M \
     --seq_len 336 --label_len 48 --pred_len 96 --enc_in 7 \
     --e_layers 2 --n_heads 8 --d_model 16 --d_ff 2048 \
     --train_epochs 100 --patience 10 \
@@ -65,15 +65,15 @@ Experiment scripts for all benchmarks are under `code/scripts/`,
   still contain paths from the original compute server
   (`/mnt/ha/bd2/4.MPCformer`, `/mnt/ha/bd2/miniconda3/envs/mygpu/bin/python`).
   Replace them with your local paths before running.
-- The model is called `DiDeNet` in the paper and `MPCformer` in the code,
-  experiment scripts and result tables; these are the same method, not two
-  models. The registered identifier is `--model MPCformer`
-  (`code/exp/exp_main.py`), which loads `code/models/MPCformer.py` and is the
-  implementation used for every reported result.
-  `code/models/DiDeNet.py` carries the paper name and shares the same forward
-  path for the decomposition setting used here, but it is not registered in
-  the model registry; `--model DiDeNet` will raise a `KeyError`. Keep the
-  `--model MPCformer` flag in the commands above unchanged.
+- The model is called **DiDeNet** both in the paper and in the code.
+  `MPCformer` was its internal name during development; they are the same
+  method, not two models. The primary registered identifier is
+  `--model DiDeNet` (`code/exp/exp_main.py`), loading
+  `code/models/DiDeNet.py`, the implementation used for every reported result.
+  `MPCformer` is kept as a compatibility alias so that the historical
+  experiment scripts, `MPCformer_*` variant modules and result directory
+  labels still work. Those variant names and server-side log directories are
+  internal labels and are intentionally not renamed.
 - Third-party baseline code is not redistributed here: obtain DTAF from its
   original repository. Modules adapted from Autoformer, xPatch and DTAF under
   `code/layers/` and `code/models/` remain subject to their original licences;

@@ -1,10 +1,10 @@
-# Long-term Forecasting: MPCformer vs 2026 Baselines (seed 2021)
+# Long-term Forecasting: DiDeNet vs 2026 Baselines (seed 2021)
 
 Unified protocol: `seq_len=96`, `pred_len ∈ {96,192,336,720}`, 8 datasets × 4 horizons = 32 cells. Bold = best in the row (lower is better).
 
 ## Per-cell results (MSE / MAE)
 
-| Dataset | Horizon | MPCformer MSE | MPCformer MAE | TimeMosaic MSE | TimeMosaic MAE | DTAF MSE | DTAF MAE |
+| Dataset | Horizon | DiDeNet MSE | DiDeNet MAE | TimeMosaic MSE | TimeMosaic MAE | DTAF MSE | DTAF MAE |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | ETTh1 | 96 | 0.3822 | 0.3926 | 0.3770 | 0.3954 | **0.3767** | **0.3852** |
 | ETTh1 | 192 | 0.4430 | 0.4269 | 0.4260 | 0.4260 | **0.4242** | **0.4162** |
@@ -72,21 +72,21 @@ Unified protocol: `seq_len=96`, `pred_len ∈ {96,192,336,720}`, 8 datasets × 4
 
 | Model | MSE wins | MAE wins |
 |---|---:|---:|
-| MPCformer | 25 | 22 |
+| DiDeNet | 25 | 22 |
 | TimeMosaic | 1 | 0 |
 | DTAF | 6 | 10 |
 | ties | 0 | 0 |
 
 ## Overall average (8 datasets equally weighted)
 
-- **MSE**: MPCformer=**0.3258** / TimeMosaic=0.3379 / DTAF=0.3416
-- **MAE**: MPCformer=**0.3263** / TimeMosaic=0.3440 / DTAF=0.3314
+- **MSE**: DiDeNet=**0.3258** / TimeMosaic=0.3379 / DTAF=0.3416
+- **MAE**: DiDeNet=**0.3263** / TimeMosaic=0.3440 / DTAF=0.3314
 
 ## Table notes / caveats
 
-1. **Loss mismatch**: DTAF is trained with its official **L1** loss; MPCformer and TimeMosaic use **MSE**. Not strictly apples-to-apples — treat DTAF comparisons as indicative.
+1. **Loss mismatch**: DTAF is trained with its official **L1** loss; DiDeNet and TimeMosaic use **MSE**. Not strictly apples-to-apples — treat DTAF comparisons as indicative.
 2. **Unified `seq_len=96`**: DTAF's official configs use `seq_len=512`; we kept 96 to match the paper protocol. All other hyper-parameters of DTAF are taken verbatim from its official per-dataset scripts (`external/DTAF-main/scripts/DTAF/*.sh`).
 3. **Solar (DTAF)**: DTAF ships no official Solar config, so its Solar cells use the **default** hyper-parameters — flagged as non-official; do not over-claim on Solar.
 4. **Single seed (2021)**, consistent with the paper appendix. Differences <1% are within training noise — describe as *comparable* rather than *outperforms*. Borderline cells ETTh2-96 and ETTm1-96 were additionally verified on seeds 2022/2023 (see `training_cost_32cells.csv` supplement rows).
 5. **Hardware**: NVIDIA RTX A6000 (48 GB).
-6. DTAF per-cell logs: `logs_dtaf/`; TimeMosaic per-cell logs: `logs_timemosaic_official/`; MPCformer per-cell logs: `logsnew96/LongForecasting/`.
+6. DTAF per-cell logs: `logs_dtaf/`; TimeMosaic per-cell logs: `logs_timemosaic_official/`; DiDeNet per-cell logs (historical key `MPCformer`): `logsnew96/LongForecasting/`.

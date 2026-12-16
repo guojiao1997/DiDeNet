@@ -14,8 +14,8 @@ if __name__ == '__main__':
     # basic config
     parser.add_argument('--is_training', type=int, default=1, help='status')
     parser.add_argument('--model_id', type=str, default='test', help='model id')
-    parser.add_argument('--model', type=str,  default='MPCformer',
-                        help='model name, options: [Autoformer, Informer, Transformer]')
+    parser.add_argument('--model', type=str,  default='DiDeNet',
+                        help='model name; DiDeNet is the proposed model (MPCformer is kept as a compatible alias), options: [DiDeNet, MPCformer, xPatch, PatchMLP, iTransformer, TimeMixer, ...]')
 
     # data loader
     parser.add_argument('--data', type=str, default='ETTh1', help='dataset type')
